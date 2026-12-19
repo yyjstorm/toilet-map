@@ -238,4 +238,6 @@ const payload = {
 };
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, JSON.stringify(payload));
+// 웹 체험판(web/)도 같은 데이터를 쓰도록 복사
+if (fs.existsSync('web')) fs.writeFileSync('web/toilets.json', JSON.stringify(payload));
 console.log(`완료: ${out.length}곳 → ${outFile} (좌표 없어 제외 ${skipped}곳, 주소로 좌표 보완 ${geocoded}곳)`);

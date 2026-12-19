@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "toilet-map",
+    "name": "급할때 화장실",
     "slug": "toilet-map",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.toiletmap",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "현재 위치에서 가장 가까운 화장실을 찾고, 그 화장실까지 걸어가는 길을 안내하기 위해 위치를 사용합니다. 위치는 기기 안에서만 사용하며 저장하지 않습니다."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +20,25 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.example.toiletmap",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "현재 위치에서 가장 가까운 화장실을 찾고, 그 화장실까지 걸어가는 길을 안내하기 위해 위치를 사용합니다. 위치는 기기 안에서만 사용하며 저장하지 않습니다."
+        }
+      ],
+      "expo-dev-client"
+    ]
   }
 }

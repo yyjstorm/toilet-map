@@ -82,9 +82,9 @@ const COLS = {
   maleDisabled: ['남성용장애인용대변기수'],
   femaleToilet: ['여성용대변기수'],
   femaleDisabled: ['여성용장애인용대변기수'],
-  emergencyBell: ['비상벨설치여부'],
+  emergencyBell: ['비상벨설치여부', '비상벨설치유형'],
   cctv: ['화장실입구cctv설치유무'],
-  diaper: ['기저귀교환대유무'],
+  diaper: ['기저귀교환대유무', '기저귀교환대장소'],
   baseDate: ['데이터기준일자'],
 };
 
@@ -105,7 +105,12 @@ const num = (v) => {
   const n = parseInt(String(v ?? '').replace(/[^\d]/g, ''), 10);
   return Number.isFinite(n) ? n : 0;
 };
-const yes = (v) => /^(y|yes|유|있음|설치|o|1|true)/i.test(String(v ?? '').trim());
+// 값이 비어 있으면 null(정보 없음), '없음/N' 이면 false, 그 밖의 값(Y, 설치 장소 등)은 true
+const yes = (v) => {
+  const s = String(v ?? '').trim();
+  if (!s) return null;
+  return !/^(n|no|무|없음|미설치|x|0|false)$/i.test(s);
+};
 const inKorea = (lat, lng) => lat > 32.5 && lat < 39.5 && lng > 124 && lng < 132.5;
 
 // ---------- 주소 → 좌표 (선택) ----------
@@ -132,7 +137,8 @@ async function geocode(addr) {
 
 // ---------- 변환 ----------
 const out = [];
-let skipped = 0, geocoded = 0;
+let skipped = 0, geocoded = 0, dupes = 0;
+const seenPub = new Set();
 
 for (const file of csvFiles) {
   const rows = parseCsv(decode(fs.readFileSync(file)));
@@ -150,6 +156,9 @@ for (const file of csvFiles) {
       if (g && inKorea(g.lat, g.lng)) { lat = g.lat; lng = g.lng; geocoded++; }
       else { skipped++; continue; }
     }
+    const dupKey = `${get(r, 'name')}|${lat.toFixed(6)}|${lng.toFixed(6)}`;
+    if (seenPub.has(dupKey)) { dupes++; continue; }
+    seenPub.add(dupKey);
     out.push({
       id: `pub-${out.length}`,
       src: 'public',
@@ -238,6 +247,6 @@ const payload = {
 };
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, JSON.stringify(payload));
-// 웹 체험판(web/)도 같은 데이터를 쓰도록 복사
-if (fs.existsSync('web')) fs.writeFileSync('web/toilets.json', JSON.stringify(payload));
-console.log(`완료: ${out.length}곳 → ${outFile} (좌표 없어 제외 ${skipped}곳, 주소로 좌표 보완 ${geocoded}곳)`);
+// 웹사이트(docs/)도 같은 데이터를 쓰도록 복사
+if (fs.existsSync('docs')) fs.writeFileSync('docs/toilets.json', JSON.stringify(payload));
+console.log(`완료: ${out.length}곳 → ${outFile} (좌표 없어 제외 ${skipped}곳, 같은 이름·좌표 중복 제외 ${dupes}곳, 주소로 좌표 보완 ${geocoded}곳)`);
